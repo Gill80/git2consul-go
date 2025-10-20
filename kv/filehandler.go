@@ -127,7 +127,7 @@ func (f *YAMLFile) Create(kv Handler, repo repository.Repo) error {
 
 //Update functions updates the KV store based on the file content.
 func (f *YAMLFile) Update(kv Handler, repo repository.Repo) error {
-	f.Delete(kv, repo) //nolint:errcheck
+	f.Delete(kv, repo)
 	return f.Create(kv, repo)
 }
 
@@ -164,23 +164,25 @@ func entriesToKV(node map[interface{}]interface{}) map[string][]byte {
 			for k, v := range entriesToKV(value.(map[interface{}]interface{})) {
 				keys[filepath.Join(key.(string), k)] = v
 			}
-		case []interface{}:
-			for index, item := range value.([]interface{}) {
-				switch item := item.(type) {
-				case map[interface{}]interface{}:
-					// Handle maps as before
-					for k, v := range entriesToKV(item) {
-						keys[filepath.Join(key.(string), strconv.Itoa(index), k)] = v
-					}
-				case string, int, bool, float64:
-					// Handle primitives by storing them directly
-					keys[filepath.Join(key.(string), strconv.Itoa(index))] = item
-				default:
-					// Optionally log or skip unsupported types
-					log.Printf("Skipping unsupported list item type at %s/%d: %T", key, index, item)
-				}
-			}
-		}
+        case []interface{}:
+            for index, item := range value.([]interface{}) {
+                indexKey := filepath.Join(key.(string), strconv.Itoa(index))
+                switch item.(type) {
+                case string:
+                    keys[indexKey] = []byte(item.(string))
+                case int:
+                    keys[indexKey] = []byte(strconv.Itoa(item.(int)))
+                case bool:
+                    keys[indexKey] = []byte(strconv.FormatBool(item.(bool)))
+                case float64:
+                    keys[indexKey] = []byte(strconv.FormatFloat(item.(float64), 'f', 2, 64))
+                case map[interface{}]interface{}:
+                    for k, v := range entriesToKV(item.(map[interface{}]interface{})) {
+                        keys[filepath.Join(indexKey, k)] = v
+                    }
+                }
+            }
+        }
 	}
 	return keys
 }
