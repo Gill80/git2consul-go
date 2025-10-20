@@ -166,8 +166,18 @@ func entriesToKV(node map[interface{}]interface{}) map[string][]byte {
 			}
 		case []interface{}:
 			for index, item := range value.([]interface{}) {
-				for k, v := range entriesToKV(item.(map[interface{}]interface{})) {
-					keys[filepath.Join(key.(string), strconv.Itoa(index), k)] = v
+				switch item := item.(type) {
+				case map[interface{}]interface{}:
+					// Handle maps as before
+					for k, v := range entriesToKV(item) {
+						keys[filepath.Join(key.(string), strconv.Itoa(index), k)] = v
+					}
+				case string, int, bool, float64:
+					// Handle primitives by storing them directly
+					keys[filepath.Join(key.(string), strconv.Itoa(index))] = item
+				default:
+					// Optionally log or skip unsupported types
+					log.Printf("Skipping unsupported list item type at %s/%d: %T", key, index, item)
 				}
 			}
 		}
