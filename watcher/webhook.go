@@ -24,8 +24,8 @@ import (
 	"sort"
 	"sync"
 
+	"github.com/go-git/go-git/v5"
 	"github.com/gorilla/mux"
-	"gopkg.in/src-d/go-git.v4"
 )
 
 // GithubPayload is the response from GitHub

@@ -23,11 +23,11 @@ import (
 	"strings"
 
 	"github.com/KohlsTechnology/git2consul-go/repository"
-	"gopkg.in/yaml.v2"
+	"gopkg.in/yaml.v3"
 )
 
-//File interface to manipulate data from various types
-//of files in the KV store.
+// File interface to manipulate data from various types
+// of files in the KV store.
 type File interface {
 	Update(kv Handler, repo repository.Repo) error
 	Create(kv Handler, repo repository.Repo) error
@@ -35,17 +35,17 @@ type File interface {
 	GetPath() string
 }
 
-//TextFile structure
+// TextFile structure
 type TextFile struct {
 	path string
 }
 
-//YAMLFile structure
+// YAMLFile structure
 type YAMLFile struct {
 	path string
 }
 
-//Init initializes new instance of File interface based on it's extension.
+// Init initializes new instance of File interface based on it's extension.
 func Init(path string, repo repository.Repo) File {
 	config := repo.GetConfig()
 	expandKeys := config.ExpandKeys
@@ -70,12 +70,12 @@ func getContent(f File) ([]byte, error) {
 	return content, nil
 }
 
-//GetPath returns the path to the file.
+// GetPath returns the path to the file.
 func (f *TextFile) GetPath() string {
 	return f.path
 }
 
-//Create function creates the KV store entries based on the file content.
+// Create function creates the KV store entries based on the file content.
 func (f *TextFile) Create(kv Handler, repo repository.Repo) error {
 	content, err := getContent(f)
 	if err != nil {
@@ -88,12 +88,12 @@ func (f *TextFile) Create(kv Handler, repo repository.Repo) error {
 	return nil
 }
 
-//Update functions updates the KV store based on the file content.
+// Update functions updates the KV store based on the file content.
 func (f *TextFile) Update(kv Handler, repo repository.Repo) error {
 	return f.Create(kv, repo)
 }
 
-//Delete removes the key-value pair from the KV store.
+// Delete removes the key-value pair from the KV store.
 func (f *TextFile) Delete(kv Handler, repo repository.Repo) error {
 	err := kv.DeleteKV(repo, f.path)
 	if err != nil {
@@ -102,7 +102,7 @@ func (f *TextFile) Delete(kv Handler, repo repository.Repo) error {
 	return nil
 }
 
-//Create function creates the KV store entries based on the file content.
+// Create function creates the KV store entries based on the file content.
 func (f *YAMLFile) Create(kv Handler, repo repository.Repo) error {
 	content, err := getContent(f)
 	if err != nil {
@@ -125,13 +125,13 @@ func (f *YAMLFile) Create(kv Handler, repo repository.Repo) error {
 	return nil
 }
 
-//Update functions updates the KV store based on the file content.
+// Update functions updates the KV store based on the file content.
 func (f *YAMLFile) Update(kv Handler, repo repository.Repo) error {
 	f.Delete(kv, repo)
 	return f.Create(kv, repo)
 }
 
-//Delete removes the key-value pairs from the KV store under given prefix.
+// Delete removes the key-value pairs from the KV store under given prefix.
 func (f *YAMLFile) Delete(kv Handler, repo repository.Repo) error {
 	path := f.GetPath()
 	extension := filepath.Ext(path)
@@ -143,7 +143,7 @@ func (f *YAMLFile) Delete(kv Handler, repo repository.Repo) error {
 	return nil
 }
 
-//GetPath returns the path to the file.
+// GetPath returns the path to the file.
 func (f *YAMLFile) GetPath() string {
 	return f.path
 }
@@ -164,25 +164,25 @@ func entriesToKV(node map[interface{}]interface{}) map[string][]byte {
 			for k, v := range entriesToKV(value.(map[interface{}]interface{})) {
 				keys[filepath.Join(key.(string), k)] = v
 			}
-        case []interface{}:
-            for index, item := range value.([]interface{}) {
-                indexKey := filepath.Join(key.(string), strconv.Itoa(index))
-                switch item.(type) {
-                case string:
-                    keys[indexKey] = []byte(item.(string))
-                case int:
-                    keys[indexKey] = []byte(strconv.Itoa(item.(int)))
-                case bool:
-                    keys[indexKey] = []byte(strconv.FormatBool(item.(bool)))
-                case float64:
-                    keys[indexKey] = []byte(strconv.FormatFloat(item.(float64), 'f', 2, 64))
-                case map[interface{}]interface{}:
-                    for k, v := range entriesToKV(item.(map[interface{}]interface{})) {
-                        keys[filepath.Join(indexKey, k)] = v
-                    }
-                }
-            }
-        }
+		case []interface{}:
+			for index, item := range value.([]interface{}) {
+				indexKey := filepath.Join(key.(string), strconv.Itoa(index))
+				switch item.(type) {
+				case string:
+					keys[indexKey] = []byte(item.(string))
+				case int:
+					keys[indexKey] = []byte(strconv.Itoa(item.(int)))
+				case bool:
+					keys[indexKey] = []byte(strconv.FormatBool(item.(bool)))
+				case float64:
+					keys[indexKey] = []byte(strconv.FormatFloat(item.(float64), 'f', 2, 64))
+				case map[interface{}]interface{}:
+					for k, v := range entriesToKV(item.(map[interface{}]interface{})) {
+						keys[filepath.Join(indexKey, k)] = v
+					}
+				}
+			}
+		}
 	}
 	return keys
 }

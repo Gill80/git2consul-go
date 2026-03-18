@@ -27,7 +27,7 @@ import (
 
 	"github.com/KohlsTechnology/git2consul-go/repository"
 	"github.com/stretchr/testify/assert"
-	yaml "gopkg.in/yaml.v2"
+	yaml "gopkg.in/yaml.v3"
 )
 
 type mockHandler struct {
@@ -56,7 +56,7 @@ const (
 		"    - second_element: value_4\n"
 )
 
-//TestFile performs tests on implemented file handlers.
+// TestFile performs tests on implemented file handlers.
 // * yaml
 // * text
 func TestFileHandler(t *testing.T) {
@@ -85,7 +85,7 @@ func TestFileHandler(t *testing.T) {
 	t.Run("TestDeleteTextFile", func(t *testing.T) { testDeleteTextFile(t, repo) })
 }
 
-//testParsNodes verfies yaml file evaluation function.
+// testParsNodes verfies yaml file evaluation function.
 func testParseYamlEntries(t *testing.T) {
 	keys := entriesToKV(yamlTree)
 	if string(keys["ei_unix_cavisson::cavisson_collector_srv"]) != "10.206.96.18" {
