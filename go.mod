@@ -7,7 +7,7 @@ require (
 	github.com/go-git/go-billy/v5 v5.8.0
 	github.com/go-git/go-git/v5 v5.17.0
 	github.com/gorilla/mux v1.8.1
-	github.com/hashicorp/consul/api v1.33.4
+	github.com/hashicorp/consul/api v1.34.0
 	github.com/stretchr/testify v1.11.1
 	gopkg.in/yaml.v3 v3.0.1
 )
